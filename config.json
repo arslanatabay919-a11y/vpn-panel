@@ -1,0 +1,27 @@
+{
+  "inbounds": [
+    {
+      "port": 443,
+      "protocol": "vless",
+      "tag": "VLESS_XRAY_TCP",
+      "streamSettings": { "network": "tcp", "security": "xtls" },
+      "settings": {
+        "clients": [
+          { "id": "93a6cf38-8d2a-4c22-b0df-d2a93a0cb9aa", "email": "ahmet_vless", "total": 107374182400, "expiryTime": 1798761600000 },
+          { "id": "4b68ffbc-201a-4f51-b883-9b2eeef48c12", "email": "mehmet_premium", "total": 0, "expiryTime": 0 }
+        ]
+      }
+    },
+    {
+      "port": 8080,
+      "protocol": "vmess",
+      "tag": "VMESS_WS_CDN",
+      "streamSettings": { "network": "ws", "security": "none" },
+      "settings": {
+        "clients": [
+          { "id": "f5127d11-e408-4171-aa34-11880fa12a55", "email": "can_vmess", "total": 53687091200, "expiryTime": 1783036800000 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3x-ui Panel (Fixed Build)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #0d1117; --bg-sidebar: #161b22; --bg-card: #21262d;
+            --border-color: #30363d; --text-main: #c9d1d9; --text-bright: #f0f6fc;
+            --accent-blue: #1f6feb; --accent-green: #238636; --accent-red: #da3633; --accent-purple: #8b5cf6;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; background-color: var(--bg-main); color: var(--text-main); margin: 0; padding: 0; min-height: 100vh; }
+        
+        #login-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        #login-container { background: var(--bg-sidebar); padding: 40px; border-radius: 8px; border: 1px solid var(--border-color); width: 320px; text-align: center; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 6px; font-size: 13px; color: #8b949e; }
+        .input-group input, .input-group select { width: 100%; padding: 10px; box-sizing: border-box; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 6px; color: #fff; font-size: 14px; }
+        .btn { width: 100%; padding: 10px; background: var(--accent-blue); border: none; border-radius: 6px; color: white; font-size: 14px; cursor: pointer; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn:hover { background: #388bfd; }
+
+        #dashboard-container { display: none; }
+        .sidebar { width: 240px; background: var(--bg-sidebar); height: 100vh; border-right: 1px solid var(--border-color); position: fixed; display: flex; flex-direction: column; justify-content: space-between; }
+        .sidebar-brand { padding: 24px; font-size: 18px; font-weight: bold; color: var(--text-bright); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px; }
+        .sidebar-menu { list-style: none; padding: 20px 10px; margin: 0; }
+        .sidebar-item { padding: 12px 15px; border-radius: 6px; cursor: pointer; margin-bottom: 5px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: #8b949e; }
+        .sidebar-item.active, .sidebar-item:hover { background: rgba(31, 111, 235, 0.1); color: var(--accent-blue); }
+        .main-content { margin-left: 240px; padding: 30px; box-sizing: border-box; }
+
+        .content-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 25px; }
+        .page-section { display: none; } .page-section.active { display: block; }
+        .flex-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 13px; }
+        th { background: #161b22; color: #8b949e; }
+        
+        .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+        .badge-vless { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid var(--accent-purple); }
+        .badge-vmess { background: rgba(218, 54, 51, 0.15); color: #ff7b72; border: 1px solid var(--accent-red); }
+        .badge-trojan { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #f59e0b; }
+        
+        .action-icon { background: none; border: 1px solid var(--border-color); color: var(--text-main); padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+        .action-icon:hover { border-color: var(--accent-blue); color: var(--text-bright); }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 999; }
+        .modal-content { background: var(--bg-sidebar); border: 1px solid var(--border-color); padding: 30px; border-radius: 8px; width: 360px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; color: var(--text-bright); }
+    </style>
+</head>
+<body>
+
+    <div id="login-wrapper">
+        <div id="login-container">
+            <h2 style="color:var(--text-bright); margin:0 0 20px 0;">3x-ui Panel</h2>
+            <div class="input-group"><label>Kullanıcı Adı</label><input type="text" id="username" value="1"></div>
+            <div class="input-group"><label>Şifre</label><input type="password" id="password" value="1"></div>
+            <button class="btn" onclick="checkLogin()">Giriş Yap</button>
+        </div>
+    </div>
+
+    <div id="dashboard-container">
+        <div class="layout-wrapper">
+            <div class="sidebar">
+                <div>
+                    <div class="sidebar-brand"><i class="fa-solid fa-layer-group" style="color:var(--accent-blue)"></i> Dinamik Panel</div>
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-item active" onclick="switchPage('inbounds-page', this)"><i class="fa-solid fa-network-wired"></i> Inbounds (Girişler)</li>
+                        <li class="sidebar-item" onclick="switchPage('clients-page', this)"><i class="fa-solid fa-users"></i> Müşteriler</li>
+                    </ul>
+                </div>
+                <div style="padding: 20px;"><button class="btn" style="background:#21262d; border:1px solid var(--border-color);" onclick="location.reload()"><i class="fa-solid fa-power-off"></i> Çıkış</button></div>
+            </div>
+
+            <div class="main-content">
+                
+                <div id="inbounds-page" class="page-section active">
+                    <div class="flex-header">
+                        <h2>Giriş Noktaları (Inbounds)</h2>
+                        <button class="btn" style="width:auto; background:var(--accent-green)" onclick="openModal('inbound-modal')"><i class="fa-solid fa-plus"></i> Inbound Ekle</button>
+                    </div>
+                    <div class="content-card">
+                        <table>
+                            <thead><tr><th>Tag / Açıklama</th><th>Port</th><th>Protokol</th><th>Ağ</th></tr></thead>
+                            <tbody id="inbound-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="clients-page" class="page-section">
+                    <div class="flex-header">
+                        <h2>Kullanıcı Yönetimi (Clients)</h2>
+                        <button class="btn" style="width:auto; background:var(--accent-purple)" onclick="openModal('client-modal')"><i class="fa-solid fa-user-plus"></i> Müşteri Ekle</button>
+                    </div>
+                    <div class="content-card">
+                        <table>
+                            <thead><tr><th>Kullanıcı Adı</th><th>Ait Olduğu Giriş</th><th>Protokol</th><th>Aksiyon</th></tr></thead>
+                            <tbody id="client-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="inbound-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Yeni Inbound Portu</h3><i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="closeModal('inbound-modal')"></i></div>
+            <div class="input-group"><label>Açıklama (Tag)</label><input type="text" id="inb-tag" placeholder="Orn: VLESS_443"></div>
+            <div class="input-group"><label>Port</label><input type="number" id="inb-port" placeholder="443"></div>
+            <div class="input-group"><label>Protokol</label><select id="inb-proto"><option>VLESS</option><option>VMESS</option><option>TROJAN</option></select></div>
+            <div class="input-group"><label>Ağ Türü</label><select id="inb-net"><option>tcp</option><option>ws</option><option>grpc</option></select></div>
+            <button class="btn" onclick="submitInbound()">Sisteme Kaydet</button>
+        </div>
+    </div>
+
+    <div id="client-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Yeni Müşteri Ekle</h3><i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="closeModal('client-modal')"></i></div>
+            <div class="input-group"><label>Hedef Giriş (Inbound)</label><select id="cli-target"></select></div>
+            <div class="input-group"><label>E-posta / Kullanıcı Adı</label><input type="text" id="cli-email" placeholder="kullanici_adi"></div>
+            <div class="input-group"><label>UUID / Şifre</label><input type="text" id="cli-uuid" placeholder="Boş bırakılırsa otomatik üretilir"></div>
+            <div class="input-group"><label>Kota Limiti (GB)</label><input type="number" id="cli-quota" value="0"></div>
+            <button class="btn" onclick="submitClient()">Müşteriyi Tanımla</button>
+        </div>
+    </div>
+
+    <script>
+        let cachedData = { inbounds: [], clients: [] };
+
+        function checkLogin() {
+            if(document.getElementById('username').value === "1" && document.getElementById('password').value === "1") {
+                document.getElementById('login-wrapper').style.display = 'none';
+                document.getElementById('dashboard-container').style.display = 'block';
+                fetchEngine();
+            }
+        }
+
+        function switchPage(pageId, element) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        function openModal(id) { 
+            document.getElementById(id).style.display = 'flex'; 
+            if(id === 'client-modal') updateInboundSelect();
+        }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function updateInboundSelect() {
+            const select = document.getElementById('cli-target');
+            select.innerHTML = '';
+            cachedData.inbounds.forEach(i => {
+                select.innerHTML += `<option value="${i.tag}">${i.tag}</option>`;
+            });
+        }
+
+        async function fetchEngine() {
+            try {
+                const res = await fetch('/api/panel-data');
+                cachedData = await res.json();
+
+                const inbTable = document.getElementById('inbound-table');
+                inbTable.innerHTML = '';
+                cachedData.inbounds.forEach(i => {
+                    inbTable.innerHTML += `<tr><td><strong>${i.tag}</strong></td><td>${i.port}</td><td><span class="badge badge-${i.protocol.toLowerCase()}">${i.protocol}</span></td><td><code>${i.network}</code></td></tr>`;
+                });
+
+                const cliTable = document.getElementById('client-table');
+                cliTable.innerHTML = '';
+                cachedData.clients.forEach(c => {
+                    cliTable.innerHTML += `
+                        <tr>
+                            <td><strong>${c.email}</strong></td>
+                            <td>${c.inboundTag}</td>
+                            <td><span class="badge badge-${c.protocol.toLowerCase()}">${c.protocol}</span></td>
+                            <td>
+                                <button class="action-icon" onclick="copyLink('${c.link}')">
+                                    <i class="fa-regular fa-copy"></i> Linki Kopyala
+                                </button>
+                            </td>
+                        </tr>`;
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        function copyLink(linkText) {
+            navigator.clipboard.writeText(linkText).then(() => {
+                alert("VPN Yapılandırma Linki Başarıyla Kopyalandı!");
+            });
+        }
+
+        // TAMİR EDİLEN FORM GÖNDERME FONKSİYONU
+        async function submitInbound() {
+            const portVal = document.getElementById('inb-port').value;
+            const protoVal = document.getElementById('inb-proto').value;
+            const tagVal = document.getElementById('inb-tag').value;
+            const netVal = document.getElementById('inb-net').value;
+
+            if(!portVal || !tagVal) {
+                alert("Lütfen port ve açıklama (tag) alanlarını doldurun!");
+                return;
+            }
+
+            const payload = { port: portVal, protocol: protoVal, tag: tagVal, network: netVal };
+
+            try {
+                const response = await fetch('/api/inbounds', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const resData = await response.json();
+
+                if(response.ok) {
+                    closeModal('inbound-modal');
+                    // Formu temizle
+                    document.getElementById('inb-port').value = '';
+                    document.getElementById('inb-tag').value = '';
+                    // Listeyi yenile
+                    await fetchEngine();
+                } else {
+                    alert("Hata: " + (resData.error || "Bilinmeyen hata"));
+                }
+            } catch (err) {
+                alert("Sunucuya bağlanılamadı!");
+            }
+        }
+
+        async function submitClient() {
+            const payload = {
+                inboundTag: document.getElementById('cli-target').value,
+                email: document.getElementById('cli-email').value,
+                uuid: document.getElementById('cli-uuid').value || self.crypto.randomUUID(),
+                totalGB: document.getElementById('cli-quota').value
+            };
+
+            if(!payload.email) {
+                alert("Kullanıcı adı boş olamaz!");
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/clients', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if(response.ok) {
+                    closeModal('client-modal');
+                    document.getElementById('cli-email').value = '';
+                    document.getElementById('cli-uuid').value = '';
+                    await fetchEngine();
+                } else {
+                    const errRes = await response.json();
+                    alert("Hata: " + errRes.error);
+                }
+            } catch(e) { alert("Bağlantı hatası!"); }
+        }
+    </script>
+</body>
+</html>
